@@ -1,109 +1,95 @@
-import clsx from 'clsx';
-import { motion } from 'framer-motion';
-import Typography from '@/components/Typography/Typography';
-import { ARCH, STACK } from './constants';
-import Counter from './components/Counter';
+import { useRef, useState } from 'react';
+import { env } from '@/app/env';
+import { motion, useReducedMotion } from 'motion/react';
+import { toast } from 'sonner';
+import { Button } from '@/components/Button/Button';
+import { examples } from './constants';
+import { Search } from './Search';
 import s from './style.module.css';
 
-const Home: React.FC = () => {
+export default function Home() {
+    const reduced = useReducedMotion();
+    const [count, setCount] = useState(0);
+    const dialog = useRef<HTMLDialogElement>(null);
     return (
-        <main className={clsx(s.page, 'full-height')}>
-            <div className={s.mStripe}>
-                <span className={s.s1} />
-                <span className={s.s2} />
-                <span className={s.s3} />
-            </div>
-
-            <div className={s.hero}>
-                <span className={s.badge}>RKR Template v1.0</span>
-                <Typography variant="heading-3xl" className={s.title}>
-                    Your next project <br /> starts <span className={s.accent}>here</span>
-                </Typography>
-                <Typography variant="body-lg" className={s.subtitle}>
-                    A production-ready React + TypeScript template with a curated stack, strict tooling, and sane
-                    defaults out of the box.
-                </Typography>
-                <code className={s.cmd}>
-                    <span className={s.prompt}>$</span>
-                    gh repo create my-project --template ruslan-krasiuk/rkr-template --clone
-                </code>
-
-                <motion.img
-                    src="/logos/BMW-logo.png"
-                    alt="BMW"
-                    className={s.logo}
-                    initial={{ opacity: 0, scale: 0.7, rotate: -20 }}
-                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.95 }}
-                    draggable={false}
-                />
-                <h1 className={s.title}>BMW Performance</h1>
-            </div>
-
-            <section className={s.section}>
-                <div className={s.sectionLabel}>Live demo — Counter (Engine replaces) component</div>
-                <div className={s.counterWrap}>
-                    <Counter />
-                    <p className={s.counterHint}>useState · React.memo</p>
+        <div className={s.page}>
+            <header className={s.bar}>
+                <strong>
+                    <img src={import.meta.env.BASE_URL + 'icon.svg'} width="36" height="36" alt="" />
+                    {env.VITE_APP_NAME}
+                </strong>
+                <Search />
+            </header>
+            <main>
+                <div className={s.hero}>
+                    <small>REACT / TYPESCRIPT</small>
+                    <h1>
+                        Component
+                        <br />
+                        playground<span>.</span>
+                    </h1>
+                    <p>Try the building blocks of your next project.</p>
+                    <motion.div
+                        initial={reduced ? false : { opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.32, ease: 'easeOut' }}
+                        className={s.art}
+                        aria-hidden="true"
+                    >
+                        <i />
+                        <i />
+                        <i />
+                    </motion.div>
                 </div>
-            </section>
-
-            <section className={s.section}>
-                <div className={s.sectionLabel}>Stack</div>
-                <div className={s.stackGrid}>
-                    {STACK.map(({ name, role, color }) => {
-                        return (
-                            <div key={name} className={s.stackCard}>
-                                <div className={s.cardDot} style={{ background: color }} />
-                                <div>
-                                    <div className={s.cardName}>{name}</div>
-                                    <div className={s.cardRole}>{role}</div>
+                <div className={s.grid}>
+                    {examples.map((name, index) => (
+                        <section key={name} id={name} tabIndex={-1} aria-label={name}>
+                            <small>0{index + 1}</small>
+                            <h2>{name}</h2>
+                            {index === 0 ? (
+                                <div className={s.row}>
+                                    <Button
+                                        size="medium"
+                                        aria-label="Decrease"
+                                        disabled={!count}
+                                        onClick={() => setCount(count - 1)}
+                                    >
+                                        −
+                                    </Button>
+                                    <output aria-label="Count">{count}</output>
+                                    <Button size="medium" aria-label="Increase" onClick={() => setCount(count + 1)}>
+                                        +
+                                    </Button>
                                 </div>
-                            </div>
-                        );
-                    })}
+                            ) : index === 1 ? (
+                                <form
+                                    className={s.row}
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        toast.success('Valid email. Nothing was sent.');
+                                    }}
+                                >
+                                    <input type="email" required aria-label="Email" placeholder="you@example.com" />
+                                    <Button size="medium" type="submit">
+                                        Check
+                                    </Button>
+                                </form>
+                            ) : (
+                                <>
+                                    <Button size="medium" onClick={() => dialog.current?.showModal()}>
+                                        Open dialog
+                                    </Button>
+                                    <dialog ref={dialog} aria-labelledby="dialog-title">
+                                        <h2 id="dialog-title">Native dialog</h2>
+                                        <p>Press Escape or use the close button.</p>
+                                        <Button onClick={() => dialog.current?.close()}>Close</Button>
+                                    </dialog>
+                                </>
+                            )}
+                        </section>
+                    ))}
                 </div>
-            </section>
-
-            <div className={s.divider} />
-
-            <section className={s.section}>
-                <div className={s.sectionLabel}>Architecture</div>
-                <div className={s.arch}>
-                    <div className={clsx(s.archRow, s.folder)}>
-                        <span className={s.arIcon}>▸</span>
-                        <code className={s.arName}>src/</code>
-                    </div>
-                    {ARCH.map(({ depth, name, desc }) => {
-                        return (
-                            <div key={name} className={clsx(s.archRow, depth === 2 && s.indent)}>
-                                <span className={s.arIcon}>{depth === 2 ? '└' : '📁'}</span>
-                                <code className={s.arName}>{name}</code>
-                                <span className={s.arDesc}>{desc}</span>
-                            </div>
-                        );
-                    })}
-                </div>
-            </section>
-
-            <div className={s.divider} />
-
-            <footer className={s.footer}>
-                <span className={s.footerLeft}>&copy;&nbsp;{new Date().getFullYear()}, Ruslan Krasiuk</span>
-                <div className={s.chips}>
-                    {['Node 20', 'pnpm', 'ESLint + Prettier', 'Husky'].map((c) => {
-                        return (
-                            <span key={c} className={s.chip}>
-                                {c}
-                            </span>
-                        );
-                    })}
-                </div>
-            </footer>
-        </main>
+            </main>
+        </div>
     );
-};
-
-export default Home;
+}

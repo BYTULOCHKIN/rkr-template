@@ -1,6 +1,11 @@
 @import url("./reset.css");
 
 :root {
+    --ink: #1d1931;
+    --line: #dedce6;
+    --color-accent-fg: white;
+    --button-gap: 8px;
+
     /* Common Variables */
     --color-white-100: #ffffff;
     --color-white-200: #faf9f7;
@@ -9,7 +14,7 @@
     --color-white-500: #f8f9fa;
     --color-white-600: #d2d7da;
     --color-white-700: #f7f2ee;
-    --color-primary: #1c69d4;
+    --color-primary: #5935dd;
     --color-secondary: #cc0000;
     --color-secondary-beige: #d0c1b1;
     --color-dark-1000: #000000;
@@ -46,7 +51,7 @@
 
     /* ── Радіуси ────────────────────────────────────────────────────────────── */
     --radius-sm: 2rem;
-    --radius-md: 2.875rem;
+    --radius-md: 10px;
     --radius-lg: 6.25rem;
 
     /* ── Розміри кнопок ─────────────────────────────────────────────────────── */
@@ -150,4 +155,9 @@ body {
         border-radius: 6px;
         border: 4px solid var(--scrollbar-thumb-color);
     }
+}
+
+:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
 }

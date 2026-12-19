@@ -15,7 +15,7 @@ export const Button: React.FC<ButtonProps> = ({
     const element = useRender({
         defaultTagName: 'button',
         render,
-        props: mergeProps<'button'>({ className: clsx(s.wrap, 'focus-primary', className) }, rest),
+        props: mergeProps<'button'>({ type: 'button', className: clsx(s.wrap, 'focus-primary', className) }, rest),
         state: {
             variant,
             size,
