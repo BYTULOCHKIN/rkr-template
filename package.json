@@ -42,7 +42,7 @@
         "@tanstack/react-router": "^1.147.3",
         "clsx": "^2.1.1",
         "ky": "^2.3.0",
-        "motion": "^12.38.0",
+        "motion": "^15.0.3",
         "react": "^19.2.3",
         "react-dom": "^19.2.3",
         "sonner": "^2.0.7",
