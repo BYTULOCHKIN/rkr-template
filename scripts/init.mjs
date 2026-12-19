@@ -44,16 +44,15 @@ if (
 const target = resolve(process.cwd() === root ? '..' : '.', name);
 process.chdir(root);
 const output = (f) => join(target, f);
-const config = await resolveConfig(join(root, 'package.json'));
 async function write(f, data) {
     const contents = /\.(ts|tsx|json|html)$/.test(f)
-        ? await format(data, { ...config, filepath: join(root, f) })
+        ? await format(data, { ...(await resolveConfig(join(root, f))), filepath: join(root, f) })
         : data;
     writeFileSync(output(f), contents);
 }
 mkdirSync(target);
 const omit = [
-    ...(values.demo ? [] : ['src/modules/Home', 'e2e/home.spec.ts']),
+    ...(values.demo ? [] : ['src/modules/Home', 'e2e/accessibility.spec.ts', 'e2e/home.spec.ts']),
     ...(values.auth ? [] : ['src/services/auth']),
     'scripts/init.mjs',
     'scripts/init.test.mjs',
@@ -117,13 +116,13 @@ await write('.env.example', env);
 await write('.env', env);
 if (!values.demo) {
     const knip = JSON.parse(readFileSync(output('knip.json'), 'utf8'));
-    knip.entry.push('src/components/Button/Button.tsx');
-    knip.ignoreDependencies = ['@react-hookz/web', 'motion', '@tanstack/react-hotkeys'];
+    knip.entry.push('src/components/Dialog/Dialog.tsx', 'src/components/Field/TextField.tsx');
+    knip.ignoreDependencies = ['@react-hookz/web', '@tanstack/react-hotkeys'];
     await write('knip.json', JSON.stringify(knip));
     mkdirSync(output('src/modules/Home'), { recursive: true });
     await write(
         'src/modules/Home/index.tsx',
-        "import {env} from '@/app/env';export default function Home(){return <main><h1>{env.VITE_APP_NAME}</h1></main>}"
+        "import {env} from '@/app/env';export default function Home(){return <main id='main' tabIndex={-1}><h1>{env.VITE_APP_NAME}</h1></main>}"
     );
     await write(
         'e2e/home.spec.ts',

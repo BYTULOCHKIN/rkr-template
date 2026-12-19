@@ -1,5 +1,6 @@
 import React from 'react';
 import { createRootRoute, Outlet } from '@tanstack/react-router';
+import { RouteAnnouncer, SkipLink } from '@/components/accessibility/Navigation';
 
 const Tools =
     import.meta.env.DEV && import.meta.env.MODE !== 'test'
@@ -17,6 +18,8 @@ export const Route = createRootRoute({
     component: () => {
         return (
             <>
+                <SkipLink />
+                <RouteAnnouncer />
                 <Outlet />
                 <React.Suspense>
                     {Tools && <Tools position="bottom-right" />}

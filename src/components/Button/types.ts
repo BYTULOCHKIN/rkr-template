@@ -1,19 +1,12 @@
-import { useRender } from '@base-ui/react/use-render';
+import type { Button as Primitive } from '@base-ui/react/button';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link' | 'icon';
-
 export type ButtonSize = 'big' | 'medium' | 'small';
-
-export interface ButtonState extends Record<string, unknown> {
-    variant: ButtonVariant;
-    size: ButtonSize;
-    isIcon: boolean;
-}
-
-export type ButtonProps = Omit<useRender.ComponentProps<'button'>, 'render'> & {
+type Name = { 'aria-label': string } | { 'aria-labelledby': string };
+export type ButtonProps = Omit<React.ComponentProps<typeof Primitive>, 'className'> & {
     variant?: ButtonVariant;
     size?: ButtonSize;
-    isIcon?: boolean;
-    render?: useRender.ComponentProps<'button'>['render'];
     className?: string;
-};
+    loading?: boolean;
+} & ({ isIcon?: false } | ({ isIcon: true } & Name));
+export type IconButtonProps = Omit<ButtonProps, 'isIcon'> & Name;

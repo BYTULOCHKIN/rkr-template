@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import query from '@tanstack/eslint-plugin-query';
 import router from '@tanstack/eslint-plugin-router';
+import a11y from 'eslint-plugin-jsx-a11y-x';
 import hooks from 'eslint-plugin-react-hooks';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
@@ -38,6 +39,7 @@ export default defineConfig(
     {
         files: ['src/**/*.{ts,tsx}'],
         extends: [
+            a11y.configs.recommended,
             hooks.configs.flat.recommended,
             query.configs['flat/recommended'],
             router.configs['flat/recommended'],

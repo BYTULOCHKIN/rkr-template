@@ -8,7 +8,7 @@ it('increments and validates email locally', async () => {
     const user = userEvent.setup();
     await user.click(view.getByLabelText('Increase'));
     expect(view.getByLabelText('Count').textContent).toBe('1');
-    const email = view.getByLabelText('Email') as HTMLInputElement;
+    const email = view.getByRole('textbox', { name: 'Email' }) as HTMLInputElement;
     expect(email.checkValidity()).toBe(false);
     await user.type(email, 'dev@example.org');
     expect(email.checkValidity()).toBe(true);

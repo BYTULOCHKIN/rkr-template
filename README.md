@@ -48,6 +48,8 @@ Copy `.env.example` to `.env.local` for overrides. Public settings include `VITE
 | `npm run analyze` | Build and write tmp/bundle.html |
 | `npm run preview` | Serve the build on port 9111 |
 
-Install Chromium once with `npx playwright install chromium --only-shell`. Run `npm run build` and then `npm run e2e`. Use the same VITE_BASE for both steps.
+Install the Playwright browsers once with `npx playwright install chromium firefox webkit --only-shell`. Run `npm run build` and then `npm run e2e`. Use the same VITE_BASE for both steps.
+
+The playground includes a theme selector, a Base UI combobox, keyboard-operable buttons, an email form and a modal dialog. Read [the accessibility guide](docs/accessibility.md) for component usage and screen reader checks.
 
 See [the integration guide](docs/integration.md) and [contributor guidelines](AGENTS.md).

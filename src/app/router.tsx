@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { RouterHistory } from '@tanstack/react-router';
 import { createRouter, Link } from '@tanstack/react-router';
+import { Button } from '@/components/Button/Button';
 import { routeTree } from '../routeTree.gen';
 
 export const makeRouter = (queryClient: QueryClient, history?: RouterHistory) =>
@@ -16,15 +17,17 @@ export const makeRouter = (queryClient: QueryClient, history?: RouterHistory) =>
         defaultPendingMinMs: 250,
         defaultPendingComponent: () => <div role="status">Loading…</div>,
         defaultNotFoundComponent: () => (
-            <main>
+            <main id="main" tabIndex={-1}>
                 <h1>Page not found</h1>
                 <Link to="/">Go home</Link>
             </main>
         ),
         defaultErrorComponent: ({ reset }) => (
-            <main role="alert">
-                <h1>Something went wrong</h1>
-                <button onClick={reset}>Try again</button> <Link to="/">Go home</Link>
+            <main id="main" tabIndex={-1}>
+                <div role="alert">
+                    <h1>Something went wrong</h1>
+                </div>
+                <Button onClick={reset}>Try again</Button> <Link to="/">Go home</Link>
             </main>
         ),
     });

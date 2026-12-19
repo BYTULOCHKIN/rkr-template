@@ -1,1 +1,1 @@
-export const examples = ['Counter', 'Form', 'Dialog'] as const;
+export const examples = ['Counter', 'Form', 'Dialog', 'Buttons'] as const;

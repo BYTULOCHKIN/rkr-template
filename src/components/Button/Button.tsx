@@ -1,38 +1,44 @@
-import { mergeProps } from '@base-ui/react/merge-props';
-import { useRender } from '@base-ui/react/use-render';
+import type { ButtonProps, IconButtonProps } from './types';
+import { isValidElement } from 'react';
+import { Button as Primitive } from '@base-ui/react/button';
 import clsx from 'clsx';
 import s from './Button.module.css';
-import { ButtonProps } from './types';
 
-export const Button: React.FC<ButtonProps> = ({
+export function Button({
     className,
     variant = 'primary',
     size = 'big',
-    isIcon = false,
+    isIcon,
     render,
-    ...rest
-}) => {
-    const element = useRender({
-        defaultTagName: 'button',
-        render,
-        props: mergeProps<'button'>({ type: 'button', className: clsx(s.wrap, 'focus-primary', className) }, rest),
-        state: {
-            variant,
-            size,
-            isIcon,
-        },
-        stateAttributesMapping: {
-            variant(value) {
-                return { 'data-button-variant': value };
-            },
-            size(value) {
-                return { 'data-button-size': value };
-            },
-            isIcon(value) {
-                return value ? { 'data-button-is-icon': '' } : null;
-            },
-        },
-    });
-
-    return element;
-};
+    nativeButton,
+    disabled,
+    loading = false,
+    focusableWhenDisabled,
+    children,
+    'aria-disabled': ariaDisabled,
+    ...props
+}: ButtonProps) {
+    const native =
+        nativeButton ?? !(isValidElement(render) && typeof render.type === 'string' && render.type !== 'button');
+    const unavailable = ariaDisabled === true || ariaDisabled === 'true';
+    return (
+        <Primitive
+            {...props}
+            render={render}
+            nativeButton={native}
+            disabled={disabled || loading || unavailable}
+            focusableWhenDisabled={focusableWhenDisabled ?? (loading || unavailable)}
+            aria-busy={loading || props['aria-busy']}
+            className={clsx(s.wrap, className)}
+            data-button-size={size}
+            data-button-variant={variant}
+            data-button-is-icon={isIcon || undefined}
+        >
+            {loading && <span className={s.spinner} aria-hidden="true" />}
+            {children}
+        </Primitive>
+    );
+}
+export function IconButton({ variant = 'icon', ...props }: IconButtonProps) {
+    return <Button {...props} variant={variant} isIcon />;
+}

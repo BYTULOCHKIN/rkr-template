@@ -3,10 +3,12 @@ import { z } from 'zod';
 export const envSchema = z.object({
     VITE_API_URL: z
         .union([
-            z.httpUrl().refine((value) => {
-                const url = new URL(value);
-                return !url.username && !url.password && !url.search && !url.hash;
-            }),
+            z.httpUrl().pipe(
+                z.string().refine((value) => {
+                    const url = new URL(value);
+                    return !url.username && !url.password && !url.search && !url.hash;
+                })
+            ),
             z.string().regex(/^\/(?!\/)[^\\?#\s]*$/),
             z.literal(''),
         ])
