@@ -63,13 +63,61 @@ test('skip link, stable disabled focus, modal containment and return', async ({ 
     await close.press('Enter');
     await expect(trigger).toBeFocused();
 });
+async function checkIllustrationMotion(page: Page) {
+    const art = page.locator('main svg[viewBox="0 0 320 212"]');
+    const dot = art.locator('circle').first();
+    await page.mouse.move(0, 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(dot).toHaveCSS('transform', 'none');
+    await art.hover();
+    await expect(dot).not.toHaveCSS('transform', 'none');
+    await page.mouse.move(0, 0);
+    await expect(dot).toHaveCSS('transform', 'none');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await art.hover();
+    await expect(dot).toHaveCSS('transform', 'none');
+    await page.mouse.move(0, 0);
+}
+
 test('unknown page has a way back', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
     await page.goto('./missing');
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(page).toHaveTitle(/^Page not found/);
+    await checkIllustrationMotion(page);
+    await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 320);
     await audit(page, 'missing');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await audit(page, 'missing-dark');
     await page.getByRole('link', { name: 'Go home' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Component');
     await expect(page.locator('div[role=status].sr-only')).toHaveText('Component playground.');
+});
+test('route error offers a keyboard retry without revealing internal details', async ({ page }) => {
+    // Simulate a failed page render in the lazy route without a production test URL.
+    await page.route('**/index.lazy-*.js', (route) =>
+        route.fulfill({
+            contentType: 'application/javascript',
+            body: `export const Route = { options: { component() {
+            if (!sessionStorage.getItem('retry')) throw new Error('Internal failure details');
+            return 'Page recovered';
+        } } };`,
+        })
+    );
+    await page.goto('./');
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await expect(page.getByRole('alert')).toContainText('Something went wrong');
+    await checkIllustrationMotion(page);
+    await expect(page.getByText('Internal failure details')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', new URL(page.url()).pathname);
+    await audit(page, 'route-error');
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 320);
+    await audit(page, 'route-error-dark');
+    await page.evaluate(() => sessionStorage.setItem('retry', 'yes'));
+    await retry.press('Enter');
+    await expect(page.getByText('Page recovered')).toBeVisible();
 });
 test('keyboard focus in forced colors', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Forced colors emulation in Chromium');

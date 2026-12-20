@@ -1,8 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { RouterHistory } from '@tanstack/react-router';
-import { createRouter, Link } from '@tanstack/react-router';
-import { Button } from '@/components/Button/Button';
+import { createRouter } from '@tanstack/react-router';
 import { routeTree } from '../routeTree.gen';
+import { NotFoundPage, RouteErrorPage } from './RouteFeedback';
 
 export const makeRouter = (queryClient: QueryClient, history?: RouterHistory) =>
     createRouter({
@@ -16,20 +16,8 @@ export const makeRouter = (queryClient: QueryClient, history?: RouterHistory) =>
         defaultPendingMs: 150,
         defaultPendingMinMs: 250,
         defaultPendingComponent: () => <div role="status">Loading…</div>,
-        defaultNotFoundComponent: () => (
-            <main id="main" tabIndex={-1}>
-                <h1>Page not found</h1>
-                <Link to="/">Go home</Link>
-            </main>
-        ),
-        defaultErrorComponent: ({ reset }) => (
-            <main id="main" tabIndex={-1}>
-                <div role="alert">
-                    <h1>Something went wrong</h1>
-                </div>
-                <Button onClick={reset}>Try again</Button> <Link to="/">Go home</Link>
-            </main>
-        ),
+        defaultNotFoundComponent: NotFoundPage,
+        defaultErrorComponent: RouteErrorPage,
     });
 declare module '@tanstack/react-router' {
     interface Register {
